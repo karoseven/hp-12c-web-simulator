@@ -18,8 +18,8 @@ const { HP12CCore, helpers } = sandbox;
 
 const layoutSandbox = { console };
 vm.createContext(layoutSandbox);
-vm.runInContext(`${script}\nthis.KEY_ROWS = KEY_ROWS;`, layoutSandbox);
-const KEY_ROWS = layoutSandbox.KEY_ROWS;
+vm.runInContext(`${script}\nthis.KEY_ROWS = KEY_ROWS; this.shortcutForKey = shortcutForKey;`, layoutSandbox);
+const { KEY_ROWS, shortcutForKey } = layoutSandbox;
 
 function approx(actual, expected, tolerance = 1e-6, message = '') {
   assert.ok(Number.isFinite(actual), `${message}: actual value is not finite: ${actual}`);
@@ -115,6 +115,153 @@ test('shift dispatch uses the corrected MEM and programming key assignments', ()
   seq(decimals, ['f', '9']);
   assert.equal(decimals.state.decimals, 9);
   assert.ok(decimals.state.lastMessage.includes('Dezimalstellen'));
+});
+
+test('physical keyboard shortcuts are centralized and case-insensitive', () => {
+  const cases = [
+    ['0', '0'], ['9', '9'], ['.', 'dot'], [',', 'dot'], ['Enter', 'enter'],
+    ['+', 'add'], ['-', 'sub'], ['*', 'mul'], ['x', 'mul'], ['X', 'mul'], ['/', 'div'],
+    ['Backspace', 'backspace'], ['Escape', 'clx'], ['Delete', 'clx'],
+    ['F', 'f'], ['G', 'g'], ['H', 'chs'], ['C', 'clx'], ['S', 'sto'], ['R', 'rcl'],
+    ['E', 'eex'], ['Q', 'rdown'], ['W', 'swap'], ['N', 'n'], ['I', 'i'],
+    ['P', 'pv'], ['M', 'pmt'], ['V', 'fv'], ['a', 'sumPlus'], ['A', 'sumPlus'],
+    ['o', 'on'], ['O', 'on']
+  ];
+  for (const [key, expected] of cases) assert.equal(shortcutForKey(key), expected, `shortcut ${key}`);
+  assert.equal(shortcutForKey('?'), null);
+  assert.equal(shortcutForKey(''), null);
+  assert.equal(shortcutForKey(null), null);
+});
+
+test('workbench tabs and calculator keyboard have accessible semantics', () => {
+  const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map(match => match[1]));
+  const tabTags = [...html.matchAll(/<button\b[^>]*class="tab[^"]*"[^>]*>/g)].map(match => match[0]);
+  assert.equal(tabTags.length, 5);
+  for (const tag of tabTags) {
+    assert.match(tag, /role="tab"/);
+    assert.match(tag, /aria-selected="(?:true|false)"/);
+    assert.match(tag, /tabindex="(?:0|-1)"/);
+    const id = tag.match(/\sid="([^"]+)"/);
+    const controls = tag.match(/aria-controls="([^"]+)"/);
+    assert.ok(id && ids.has(id[1]), 'tab ID must be unique and present');
+    assert.ok(controls && ids.has(controls[1]), 'aria-controls must reference an existing panel');
+  }
+  const panelTags = [...html.matchAll(/<section\b[^>]*class="panel"[^>]*>/g)].map(match => match[0]);
+  assert.equal(panelTags.length, 5);
+  for (const tag of panelTags) {
+    assert.match(tag, /role="tabpanel"/);
+    const labelledBy = tag.match(/aria-labelledby="([^"]+)"/);
+    assert.ok(labelledBy && ids.has(labelledBy[1]), 'aria-labelledby must reference an existing tab');
+  }
+  assert.match(html, /<div class="tabs" role="tablist"/);
+  assert.match(html, /id="keyboard" role="group"/);
+  for (const key of ['ArrowRight', 'ArrowLeft', 'Home', 'End']) {
+    assert.ok(script.includes(`event.key === '${key}'`), `missing tab keyboard handling for ${key}`);
+  }
+});
+
+test('switchTab updates selection, panels, tabindex and optional focus', () => {
+  const match = script.match(/    function switchTab\(name, focusTab = false\) \{[\s\S]*?\n    \}/);
+  assert.ok(match, 'switchTab source not found');
+  const makeClassList = initial => {
+    const values = new Set(initial);
+    return {
+      toggle(name, force) { if (force) values.add(name); else values.delete(name); },
+      contains(name) { return values.has(name); }
+    };
+  };
+  const names = ['stack', 'tvm', 'cashflow', 'stats', 'date'];
+  const tabs = names.map(name => ({
+    dataset: { tab: name },
+    classList: makeClassList(name === 'stack' ? ['active'] : []),
+    attributes: {},
+    setAttribute(name, value) { this.attributes[name] = String(value); },
+    tabIndex: name === 'stack' ? 0 : -1,
+    focused: false,
+    focus() { this.focused = true; }
+  }));
+  const panels = names.map(name => ({ id: `panel-${name}`, hidden: name !== 'stack' }));
+  const document = {
+    querySelectorAll(selector) {
+      if (selector === '.tab') return tabs;
+      if (selector === '.panel') return panels;
+      throw new Error(`Unexpected selector: ${selector}`);
+    }
+  };
+  const context = { document, activeTab: 'stack' };
+  vm.createContext(context);
+  vm.runInContext(`${match[0]}\nthis.switchTab = switchTab;`, context);
+  context.switchTab('stats', true);
+  assert.equal(context.activeTab, 'stats');
+  for (const tab of tabs) {
+    const selected = tab.dataset.tab === 'stats';
+    assert.equal(tab.attributes['aria-selected'], String(selected));
+    assert.equal(tab.tabIndex, selected ? 0 : -1);
+    assert.equal(tab.classList.contains('active'), selected);
+    assert.equal(tab.focused, selected);
+  }
+  for (const panel of panels) assert.equal(panel.hidden, panel.id !== 'panel-stats');
+  context.switchTab('tvm');
+  assert.equal(context.activeTab, 'tvm');
+  assert.equal(tabs.find(tab => tab.dataset.tab === 'tvm').focused, false);
+  context.switchTab('missing', true);
+  assert.equal(context.activeTab, 'tvm');
+  assert.equal(tabs.find(tab => tab.dataset.tab === 'tvm').attributes['aria-selected'], 'true');
+});
+
+test('keyboard construction preserves grid placement and exposes toggle states', () => {
+  const match = script.match(/    function buildKeyboard\(\) \{[\s\S]*?\n    \}/);
+  assert.ok(match, 'buildKeyboard source not found');
+  class FakeElement {
+    constructor(tagName) {
+      this.tagName = tagName;
+      this.dataset = {};
+      this.children = [];
+      this.attributes = {};
+      this.className = '';
+      this.textContent = '';
+      this.style = { setProperty: (name, value) => { this.style[name] = value; } };
+    }
+    setAttribute(name, value) { this.attributes[name] = String(value); }
+    appendChild(child) { this.children.push(child); return child; }
+  }
+  const document = {
+    createElement: tag => new FakeElement(tag),
+    createDocumentFragment: () => new FakeElement('#fragment')
+  };
+  const keyboard = new FakeElement('div');
+  const context = { document, elements: { keyboard }, KEY_ROWS };
+  vm.createContext(context);
+  vm.runInContext(`${match[0]}\nthis.buildKeyboard = buildKeyboard;`, context);
+  context.buildKeyboard();
+  assert.equal(keyboard.children.length, 1);
+  const fragment = keyboard.children[0];
+  const cells = fragment.children;
+  assert.equal(cells.length, 39);
+  const buttons = [];
+  const visit = node => {
+    if (node.dataset.key) buttons.push(node);
+    node.children.forEach(visit);
+  };
+  visit(fragment);
+  assert.equal(buttons.length, 39);
+  const byId = new Map(buttons.map(button => [button.dataset.key, button]));
+  assert.equal(byId.has('sumMinus'), false);
+  for (const id of ['f', 'g', 'on']) assert.equal(byId.get(id).attributes['aria-pressed'], 'false');
+  assert.equal(byId.get('n').attributes['aria-pressed'], undefined);
+  const enterCell = cells.find(cell => cell.dataset.keyCell === 'enter');
+  assert.equal(enterCell.style.gridColumn, '6');
+  assert.equal(enterCell.style.gridRow, '3 / span 2');
+  assert.match(enterCell.className, /enter-cell/);
+  assert.equal(enterCell.children[0].textContent, 'PREFIX');
+  assert.equal(enterCell.children[0].attributes['aria-hidden'], 'true');
+  assert.match(byId.get('enter').attributes['aria-label'], /Gold PREFIX, Blau LSTx/);
+  const bondCell = cells.find(cell => cell.dataset.keyCell === 'yx');
+  assert.equal(bondCell.dataset.group, 'BOND');
+  assert.equal(bondCell.style['--group-width'], 'calc(200% + 6px)');
+  assert.match(script, /button\.classList\.toggle\('shift-active', active\)/);
+  assert.match(script, /button\.setAttribute\('aria-pressed', String\(active\)\)/);
+  assert.match(script, /if \(key === 'on'\) button\.setAttribute\('aria-pressed', String\(state\.power\)\)/);
 });
 
 test('RPN: 2 ENTER 3 + drops the stack to 5', () => {

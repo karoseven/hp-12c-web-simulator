@@ -21,8 +21,9 @@ Danach `http://localhost:8000` aufrufen. Alle Berechnungen erfolgen lokal; Regis
 - Cashflows mit CF0, CFj und Nj sowie NPV und IRR
 - Statistik mit Σ+ und Σ− über g Σ+, Mittelwert, Stichprobenstandardabweichung, gewichteter Mittelwert, linearer Regression, Prognosen und Korrelation
 - Datumswerte mit D.MY/M.DY, tatsächlichen Kalendertagen oder 30/360, Datumsdifferenzen und DATE-Offset inklusive Wochentag
-- Dezimalstellen f 0 bis f 9, wissenschaftliche Darstellung, physische Tastatur, Hilfedialog und geführte Beispiele
+- Dezimalstellen f 0 bis f 9, wissenschaftliche Darstellung, physische Tastatur mit aktiven Shift-Anzeigen, Hilfedialog und geführte Beispiele
 - Klassische 4×10-Tastatur mit zusammenhängendem Ziffernblock, hoher ENTER-Taste sowie goldenen f- und blauen g-Beschriftungen; auf schmalen Displays horizontal scrollbar
+- Barrierärmere Werkbank-Tabs mit Pfeiltasten-, Pos1-/Ende-Bedienung und ARIA-Zuständen sowie optimierte Touch-Bedienung
 
 ## RPN-Schnellstart
 
@@ -54,6 +55,8 @@ Die Vorzeichen folgen der HP-Logik: Ein erhaltener Kredit ist positiv, die gezah
 | `0`–`9`, `.` oder `,`, `Enter` | Ziffern, Dezimalpunkt, ENTER |
 | `+`, `-`, `*`, `/` | Grundrechenarten |
 | `f` / `g` | goldene / blaue Shift-Ebene |
+| `a` / `o` | Σ+ / ON; `g` dann `a` für Σ− |
+| `←` / `→`, `Pos1` / `Ende` | Werkbank-Tabs wechseln |
 | `n`, `i`, `p`, `m`, `v` | n, i, PV, PMT, FV |
 | `h` / `c` | CHS / CLx |
 | `s` / `r` | STO / RCL |
@@ -68,13 +71,13 @@ Vorausgesetzt wird eine aktuelle Node.js-Version mit `node:test`:
 node --test tests/core.test.cjs
 ```
 
-Die 36 Tests prüfen unter anderem HTML- und JavaScript-Syntax, die klassische 4×10-Tastenmatrix samt Shift-Beschriftungen und -Aktionen, RPN-Stackverhalten, TVM-Referenzwerte, NPV/IRR, Statistik, Regression, Datumsfunktionen, Speicher und Fehlerfälle. Sie ersetzen keinen visuellen Test in verschiedenen Browsern.
+Die 40 Tests prüfen unter anderem HTML- und JavaScript-Syntax, die klassische 4×10-Tastenmatrix samt Shift-Beschriftungen und -Aktionen, Tastaturkürzel, Tab-Interaktionen, DOM-Aufbau und ARIA-Zustände, RPN-Stackverhalten, TVM-Referenzwerte, NPV/IRR, Statistik, Regression, Datumsfunktionen, Speicher und Fehlerfälle. Sie ersetzen keinen visuellen Test in verschiedenen Browsern.
 
 ## Projektstruktur
 
 ```text
 index.html             vollständige App mit inline CSS und JavaScript
-tests/core.test.cjs    automatisierte Tests der Rechen- und Stacklogik
+tests/core.test.cjs    automatisierte Tests der Rechen-, Stack- und UI-Logik
 README.md              Dokumentation
 ```
 

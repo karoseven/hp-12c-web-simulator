@@ -34,7 +34,7 @@
         var(--paper);
     }
     button, input { font: inherit; }
-    button { -webkit-tap-highlight-color: transparent; }
+    button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
     button:focus-visible, input:focus-visible {
       outline: 3px solid rgba(23, 95, 88, 0.38);
       outline-offset: 3px;
@@ -290,7 +290,11 @@
     .key.prefix-f .primary { color: #2d1d05; font-size: 15px; text-shadow: none; }
     .key.prefix-g { background: linear-gradient(#4b9fc4, #21617e); border-color: #83c6e2; }
     .key.prefix-g .primary { color: #fff; font-size: 15px; }
+    .key.shift-active { transform: translateY(2px); filter: brightness(1.18); box-shadow: 0 1px 0 #0b0d0c, 0 0 0 2px currentColor, inset 0 1px 0 rgba(255,255,255,0.16); }
+    .key.prefix-f.shift-active { color: var(--shift-f); }
+    .key.prefix-g.shift-active { color: var(--shift-g); }
     .key.key-on { height: 43px; flex-basis: 43px; margin-top: 5px; border-color: #515652; background: linear-gradient(160deg, #3b403c, #202422); }
+    .key.key-on[aria-pressed="true"] { border-color: #7b8178; }
     .key.key-enter { border-color: #7b8178; background: linear-gradient(160deg, #555a55, #292d2a); }
     .key-cell.enter-cell .key { height: auto; min-height: 0; flex: 1 1 auto; }
     .key.key-enter .primary { font-size: 10px; letter-spacing: 0.03em; }
@@ -521,21 +525,21 @@
             </div>
           </div>
         </div>
-        <div class="keyboard" id="keyboard" aria-label="Rechnertastatur"></div>
+        <div class="keyboard" id="keyboard" role="group" aria-label="Rechnertastatur"></div>
         <div class="calc-footer">Financial Calculator · Classical RPN</div>
       </div>
     </section>
 
     <aside class="workbench" aria-label="Rechenwerkbank">
-      <nav class="tabs" aria-label="Werkbank-Bereiche">
-        <button class="tab active" data-tab="stack" type="button">Stack</button>
-        <button class="tab" data-tab="tvm" type="button">TVM</button>
-        <button class="tab" data-tab="cashflow" type="button">Cashflow</button>
-        <button class="tab" data-tab="stats" type="button">Statistik</button>
-        <button class="tab" data-tab="date" type="button">Datum</button>
-      </nav>
+      <div class="tabs" role="tablist" aria-label="Werkbank-Bereiche">
+        <button class="tab active" id="tab-stack" data-tab="stack" type="button" role="tab" aria-selected="true" aria-controls="panel-stack" tabindex="0">Stack</button>
+        <button class="tab" id="tab-tvm" data-tab="tvm" type="button" role="tab" aria-selected="false" aria-controls="panel-tvm" tabindex="-1">TVM</button>
+        <button class="tab" id="tab-cashflow" data-tab="cashflow" type="button" role="tab" aria-selected="false" aria-controls="panel-cashflow" tabindex="-1">Cashflow</button>
+        <button class="tab" id="tab-stats" data-tab="stats" type="button" role="tab" aria-selected="false" aria-controls="panel-stats" tabindex="-1">Statistik</button>
+        <button class="tab" id="tab-date" data-tab="date" type="button" role="tab" aria-selected="false" aria-controls="panel-date" tabindex="-1">Datum</button>
+      </div>
 
-      <section class="panel" id="panel-stack">
+      <section class="panel" id="panel-stack" role="tabpanel" aria-labelledby="tab-stack">
         <div class="panel-heading">
           <div><p class="eyebrow">Automatic Memory Stack</p><h2>Vier Ebenen, keine Klammern</h2><p>X erscheint im Display. ENTER dupliziert X nach Y.</p></div>
           <span class="badge" id="entryBadge">Bereit</span>
@@ -560,7 +564,7 @@
         <ol class="history-list" id="historyList"></ol>
       </section>
 
-      <section class="panel" id="panel-tvm" hidden>
+      <section class="panel" id="panel-tvm" role="tabpanel" aria-labelledby="tab-tvm" hidden>
         <div class="panel-heading">
           <div><p class="eyebrow">Time Value of Money</p><h2>Finanzregister</h2><p>Zahl eingeben und Taste drücken speichert. Erneutes Drücken ohne neue Zahl löst nach der Größe auf.</p></div>
           <span class="badge" id="paymentBadge">END</span>
@@ -579,7 +583,7 @@
         <button class="btn primary" id="tvmExample" type="button">Annuitätendarlehen laden</button>
       </section>
 
-      <section class="panel" id="panel-cashflow" hidden>
+      <section class="panel" id="panel-cashflow" role="tabpanel" aria-labelledby="tab-cashflow" hidden>
         <div class="panel-heading">
           <div><p class="eyebrow">Discounted Cash Flow</p><h2>Cashflow-Liste</h2><p>CF0 ist Periode 0. Nj wiederholt den letzten CFj auf aufeinanderfolgende Perioden.</p></div>
           <span class="badge" id="cfCount">0 CFj</span>
@@ -601,7 +605,7 @@
         <button class="btn" id="cfExample" type="button">Beispiel: −1.000, dann 1.500 in Periode 3</button>
       </section>
 
-      <section class="panel" id="panel-stats" hidden>
+      <section class="panel" id="panel-stats" role="tabpanel" aria-labelledby="tab-stats" hidden>
         <div class="panel-heading">
           <div><p class="eyebrow">Statistics</p><h2>Daten und Regression</h2><p>1-Var: Wert → Σ+. 2-Var: y → ENTER → x → Σ+. g Σ+ entfernt den letzten Punkt. Stichproben-s verwendet n−1.</p></div>
           <span class="badge" id="statsCount">n = 0</span>
@@ -635,7 +639,7 @@
         </div>
       </section>
 
-      <section class="panel" id="panel-date" hidden>
+      <section class="panel" id="panel-date" role="tabpanel" aria-labelledby="tab-date" hidden>
         <div class="panel-heading">
           <div><p class="eyebrow">Calendar</p><h2>Datumsfunktionen</h2><p>HP-Datumswerte: D.MY zum Beispiel 14.052004. Alternativ direkt mit Datumsauswahl arbeiten.</p></div>
           <span class="badge" id="dateModeBadge">D.MY</span>
@@ -680,6 +684,8 @@
         <tr><td><span class="keycap">0-9</span>, <span class="keycap">.</span>, <span class="keycap">Enter</span></td><td>Ziffern, Dezimalpunkt, ENTER</td></tr>
         <tr><td><span class="keycap">+</span> <span class="keycap">−</span> <span class="keycap">*</span> <span class="keycap">/</span></td><td>Grundrechenarten</td></tr>
         <tr><td><span class="keycap">f</span> / <span class="keycap">g</span></td><td>Gold- / Blau-Shift</td></tr>
+        <tr><td><span class="keycap">a</span> / <span class="keycap">o</span></td><td>Σ+ / ON; <span class="keycap">g</span> dann <span class="keycap">a</span> für Σ−</td></tr>
+        <tr><td><span class="keycap">←</span> / <span class="keycap">→</span>, <span class="keycap">Pos1</span> / <span class="keycap">Ende</span></td><td>Werkbank-Tabs wechseln</td></tr>
         <tr><td><span class="keycap">n</span> <span class="keycap">i</span> <span class="keycap">p</span> <span class="keycap">m</span> <span class="keycap">v</span></td><td>n, i, PV, PMT, FV</td></tr>
         <tr><td><span class="keycap">h</span> / <span class="keycap">c</span></td><td>CHS / CLx</td></tr>
         <tr><td><span class="keycap">s</span> / <span class="keycap">r</span></td><td>STO / RCL</td></tr>
@@ -2000,6 +2006,23 @@
     'g:rs': 'g PSE', 'g:sst': 'g BST', 'g:rdown': 'g GTO', 'g:swap': 'g x≤y', 'g:clx': 'g x=0'
   };
 
+  const KEY_SHORTCUTS = Object.freeze({
+    '0': '0', '1': '1', '2': '2', '3': '3', '4': '4',
+    '5': '5', '6': '6', '7': '7', '8': '8', '9': '9',
+    '.': 'dot', ',': 'dot', Enter: 'enter',
+    '+': 'add', '-': 'sub', '*': 'mul', x: 'mul', '/': 'div',
+    Backspace: 'backspace', Escape: 'clx', Delete: 'clx',
+    f: 'f', g: 'g', h: 'chs', c: 'clx', s: 'sto', r: 'rcl',
+    e: 'eex', q: 'rdown', w: 'swap', n: 'n', i: 'i',
+    p: 'pv', m: 'pmt', v: 'fv', a: 'sumPlus', o: 'on'
+  });
+
+  function shortcutForKey(key) {
+    if (typeof key !== 'string' || !key) return null;
+    const normalized = key.length === 1 ? key.toLowerCase() : key;
+    return Object.prototype.hasOwnProperty.call(KEY_SHORTCUTS, normalized) ? KEY_SHORTCUTS[normalized] : null;
+  }
+
   if (typeof document !== 'undefined') {
     const core = new HP12CCore();
     const STORAGE_KEY = 'hp12c-web-simulator-v1';
@@ -2051,6 +2074,7 @@
           const button = document.createElement('button');
           button.type = 'button';
           button.dataset.key = key.id;
+          if (key.prefix || key.on) button.setAttribute('aria-pressed', 'false');
           button.className = `key${key.number ? ' number' : ''}${key.operator ? ' operator' : ''}${key.prefix ? ` prefix-${key.prefix}` : ''}${key.on ? ' key-on' : ''}${key.enter ? ' key-enter' : ''}`;
           const shifted = [key.f ? `Gold ${key.f}` : '', key.g ? `Blau ${key.g}` : ''].filter(Boolean).join(', ');
           button.setAttribute('aria-label', `${key.label}${shifted ? `, ${shifted}` : ''}`);
@@ -2194,7 +2218,16 @@
       document.getElementById('ind-dmy').classList.toggle('active', state.dateMode === 'DMY');
       document.getElementById('ind-pending').classList.toggle('active', Boolean(state.pending));
       document.getElementById('ind-error').classList.toggle('active', Boolean(state.error));
-      elements.keyboard.querySelectorAll('button').forEach(button => { button.disabled = !state.power && button.dataset.key !== 'on'; });
+      elements.keyboard.querySelectorAll('button').forEach(button => {
+        const key = button.dataset.key;
+        button.disabled = !state.power && key !== 'on';
+        if (key === 'f' || key === 'g') {
+          const active = state.power && state.prefix === key;
+          button.setAttribute('aria-pressed', String(active));
+          button.classList.toggle('shift-active', active);
+        }
+        if (key === 'on') button.setAttribute('aria-pressed', String(state.power));
+      });
       renderStack(); renderTvm(); renderCashflows(); renderStats(); renderDate();
     }
 
@@ -2221,9 +2254,17 @@
       core.enterNumber(value);
     }
 
-    function switchTab(name) {
+    function switchTab(name, focusTab = false) {
+      const tabs = Array.from(document.querySelectorAll('.tab'));
+      if (!tabs.some(tab => tab.dataset.tab === name)) return;
       activeTab = name;
-      document.querySelectorAll('.tab').forEach(tab => tab.classList.toggle('active', tab.dataset.tab === name));
+      tabs.forEach(tab => {
+        const selected = tab.dataset.tab === name;
+        tab.classList.toggle('active', selected);
+        tab.setAttribute('aria-selected', String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+        if (selected && focusTab) tab.focus();
+      });
       document.querySelectorAll('.panel').forEach(panel => { panel.hidden = panel.id !== `panel-${name}`; });
     }
 
@@ -2249,6 +2290,23 @@
       if (removeButton) { core.removeCashFlow(Number(removeButton.dataset.removeCf)); afterAction(core.state.lastMessage); return; }
       const tab = event.target.closest('[data-tab]');
       if (tab) switchTab(tab.dataset.tab);
+    });
+
+    document.querySelector('.tabs').addEventListener('keydown', event => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      const tab = event.target.closest('[role="tab"]');
+      if (!tab) return;
+      const tabs = Array.from(document.querySelectorAll('.tab'));
+      const currentIndex = tabs.indexOf(tab);
+      if (currentIndex < 0) return;
+      let nextIndex = null;
+      if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % tabs.length;
+      else if (event.key === 'ArrowLeft') nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+      else if (event.key === 'Home') nextIndex = 0;
+      else if (event.key === 'End') nextIndex = tabs.length - 1;
+      else return;
+      event.preventDefault();
+      switchTab(tabs[nextIndex].dataset.tab, true);
     });
 
     document.getElementById('tvmExample').addEventListener('click', () => {
@@ -2351,30 +2409,7 @@
       if (helpDialog.open) return;
       const key = event.key;
       if (key === 'Enter' && event.target.closest('button, a, input, textarea, select')) return;
-      let mapped = null;
-      if (/^[0-9]$/.test(key)) mapped = key;
-      else if (key === '.' || key === ',') mapped = 'dot';
-      else if (key === 'Enter') mapped = 'enter';
-      else if (key === '+') mapped = 'add';
-      else if (key === '-') mapped = 'sub';
-      else if (key === '*' || key === 'x') mapped = 'mul';
-      else if (key === '/') mapped = 'div';
-      else if (key === 'Backspace') mapped = 'backspace';
-      else if (key === 'Escape' || key === 'Delete') mapped = 'clx';
-      else if (key.toLowerCase() === 'f') mapped = 'f';
-      else if (key.toLowerCase() === 'g') mapped = 'g';
-      else if (key.toLowerCase() === 'h') mapped = 'chs';
-      else if (key.toLowerCase() === 'c') mapped = 'clx';
-      else if (key.toLowerCase() === 's') mapped = 'sto';
-      else if (key.toLowerCase() === 'r') mapped = 'rcl';
-      else if (key.toLowerCase() === 'e') mapped = 'eex';
-      else if (key.toLowerCase() === 'q') mapped = 'rdown';
-      else if (key.toLowerCase() === 'w') mapped = 'swap';
-      else if (key.toLowerCase() === 'n') mapped = 'n';
-      else if (key.toLowerCase() === 'i') mapped = 'i';
-      else if (key.toLowerCase() === 'p') mapped = 'pv';
-      else if (key.toLowerCase() === 'm') mapped = 'pmt';
-      else if (key.toLowerCase() === 'v') mapped = 'fv';
+      const mapped = shortcutForKey(key);
       if (mapped) {
         event.preventDefault();
         const button = elements.keyboard.querySelector(`[data-key="${mapped}"]`);
