@@ -19,10 +19,10 @@ Danach `http://localhost:8000` aufrufen. Alle Berechnungen erfolgen lokal; Regis
 - Speicher R0–R9 und TVM-Register mit STO/RCL und Registerarithmetik
 - TVM: n, i, PV, PMT und FV, iterative Berechnung von n und i, BEGIN/END, 12×/12÷, AMORT und einfache Zinsen
 - Cashflows mit CF0, CFj und Nj sowie NPV und IRR
-- Statistik mit Σ+/Σ−, Mittelwert, Stichprobenstandardabweichung, gewichteter Mittelwert, linearer Regression, Prognosen und Korrelation
+- Statistik mit Σ+ und Σ− über g Σ+, Mittelwert, Stichprobenstandardabweichung, gewichteter Mittelwert, linearer Regression, Prognosen und Korrelation
 - Datumswerte mit D.MY/M.DY, tatsächlichen Kalendertagen oder 30/360, Datumsdifferenzen und DATE-Offset inklusive Wochentag
 - Dezimalstellen f 0 bis f 9, wissenschaftliche Darstellung, physische Tastatur, Hilfedialog und geführte Beispiele
-- Responsives Layout im goldenen HP-12C-Stil mit dunklem Tastenfeld und LCD-Anzeige
+- Klassische 4×10-Tastatur mit zusammenhängendem Ziffernblock, hoher ENTER-Taste sowie goldenen f- und blauen g-Beschriftungen; auf schmalen Displays horizontal scrollbar
 
 ## RPN-Schnellstart
 
@@ -68,7 +68,7 @@ Vorausgesetzt wird eine aktuelle Node.js-Version mit `node:test`:
 node --test tests/core.test.cjs
 ```
 
-Die 33 Tests prüfen unter anderem HTML- und JavaScript-Syntax, RPN-Stackverhalten, TVM-Referenzwerte, NPV/IRR, Statistik, Regression, Datumsfunktionen, Speicher und Fehlerfälle. Sie ersetzen keinen visuellen Test in verschiedenen Browsern.
+Die 36 Tests prüfen unter anderem HTML- und JavaScript-Syntax, die klassische 4×10-Tastenmatrix samt Shift-Beschriftungen und -Aktionen, RPN-Stackverhalten, TVM-Referenzwerte, NPV/IRR, Statistik, Regression, Datumsfunktionen, Speicher und Fehlerfälle. Sie ersetzen keinen visuellen Test in verschiedenen Browsern.
 
 ## Projektstruktur
 
@@ -88,6 +88,7 @@ HP und HP 12C sind Marken ihrer jeweiligen Inhaber.
 
 - [HP 12C User’s Guide](https://www.hp.com/ctg/Manual/c00363319.pdf)
 - [HP 12C Quick Start Guide](https://www.hp.com/ctg/Manual/c01798099.pdf)
+- [Finseth HP-12C-Tastenreferenz](https://www.finseth.com/hpdata/hp12c.php)
 
 ## Repository klonen
 

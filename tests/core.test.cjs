@@ -16,6 +16,11 @@ vm.createContext(sandbox);
 vm.runInContext(`${coreSource}\nthis.HP12CCore = HP12CCore; this.helpers = { solveTvm, calculateNpv, calculateIrr, computeStatistics, parseHpDate, days360 };`, sandbox);
 const { HP12CCore, helpers } = sandbox;
 
+const layoutSandbox = { console };
+vm.createContext(layoutSandbox);
+vm.runInContext(`${script}\nthis.KEY_ROWS = KEY_ROWS;`, layoutSandbox);
+const KEY_ROWS = layoutSandbox.KEY_ROWS;
+
 function approx(actual, expected, tolerance = 1e-6, message = '') {
   assert.ok(Number.isFinite(actual), `${message}: actual value is not finite: ${actual}`);
   assert.ok(Math.abs(actual - expected) <= tolerance, `${message}: expected ${expected}, got ${actual}`);
@@ -45,6 +50,71 @@ test('HTML is self-contained and has unique element IDs', () => {
 
 test('complete inline JavaScript parses', () => {
   assert.doesNotThrow(() => new Function(script));
+});
+
+test('keyboard matches the classic HP 12C four-row by ten-column matrix', () => {
+  const expectedIds = [
+    ['n', 'i', 'pv', 'pmt', 'fv', 'chs', '7', '8', '9', 'div'],
+    ['yx', 'inv', 'pctT', 'deltaPct', 'pct', 'eex', '4', '5', '6', 'mul'],
+    ['rs', 'sst', 'rdown', 'swap', 'clx', 'enter', '1', '2', '3', 'sub'],
+    ['on', 'f', 'g', 'sto', 'rcl', null, '0', 'dot', 'sumPlus', 'add']
+  ];
+  const actualIds = KEY_ROWS.map(row => row.map(key => key ? key.id : null));
+  assert.deepEqual(JSON.parse(JSON.stringify(actualIds)), expectedIds);
+  assert.ok(KEY_ROWS.every(row => row.length === 10));
+  const keys = KEY_ROWS.flat().filter(Boolean);
+  assert.equal(keys.length, 39);
+  assert.equal(new Set(keys.map(key => key.id)).size, 39);
+  assert.equal(keys.some(key => key.id === 'sumMinus'), false, 'Sigma minus must not be a separate key');
+  assert.equal(KEY_ROWS[2][5].rowSpan, 2, 'ENTER spans rows three and four');
+  assert.equal(KEY_ROWS[3][5], null, 'the second ENTER grid cell remains occupied');
+  assert.equal(KEY_ROWS[1][0].group, 'BOND');
+  assert.equal(KEY_ROWS[1][0].groupSpan, 2);
+  assert.equal(KEY_ROWS[1][2].group, 'DEPRECIATION');
+  assert.equal(KEY_ROWS[1][2].groupSpan, 3);
+  assert.equal(KEY_ROWS[2][1].group, 'CLEAR');
+  assert.equal(KEY_ROWS[2][1].groupSpan, 5);
+  assert.match(html, /grid-template-columns:\s*repeat\(10, minmax\(0, 1fr\)\)/);
+  assert.match(html, /\.key-cell\.enter-cell \.key/);
+});
+
+test('gold and blue keyboard labels match the classic HP 12C', () => {
+  const expectedF = [
+    ['AMORT', 'INT', 'NPV', 'RND', 'IRR', null, null, null, null, null],
+    ['PRICE', 'YTM', 'SL', 'SOYD', 'DB', null, null, null, null, null],
+    ['P/R', 'Σ', 'PRGM', 'FIN', 'REG', 'PREFIX', null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null]
+  ];
+  const expectedG = [
+    ['12×', '12÷', 'CFo', 'CFj', 'Nj', 'DATE', 'BEG', 'END', 'MEM', null],
+    ['√x', 'eˣ', 'LN', 'FRAC', 'INTG', 'ΔDYS', 'D.MY', 'M.DY', 'x̄w', null],
+    ['PSE', 'BST', 'GTO', 'x≤y', 'x=0', 'LSTx', 'x̂,r', 'ŷ,r', 'n!', null],
+    [null, null, null, null, null, null, 'x̄', 's', 'Σ−', null]
+  ];
+  const actualF = KEY_ROWS.map(row => row.map(key => key ? (key.f || null) : null));
+  const actualG = KEY_ROWS.map(row => row.map(key => key ? (key.g || null) : null));
+  assert.deepEqual(JSON.parse(JSON.stringify(actualF)), expectedF);
+  assert.deepEqual(JSON.parse(JSON.stringify(actualG)), expectedG);
+});
+
+test('shift dispatch uses the corrected MEM and programming key assignments', () => {
+  const cases = [
+    [['g', '9'], 'MEM'],
+    [['f', 'rs'], 'P/R'],
+    [['g', 'rs'], 'PSE'],
+    [['g', 'sst'], 'BST'],
+    [['g', 'rdown'], 'GTO'],
+    [['f', 'rdown'], 'CLEAR PRGM']
+  ];
+  for (const [sequence, label] of cases) {
+    const core = new HP12CCore();
+    seq(core, sequence);
+    assert.ok(core.state.lastMessage.includes(label), `${sequence.join(' ')} produced: ${core.state.lastMessage}`);
+  }
+  const decimals = new HP12CCore();
+  seq(decimals, ['f', '9']);
+  assert.equal(decimals.state.decimals, 9);
+  assert.ok(decimals.state.lastMessage.includes('Dezimalstellen'));
 });
 
 test('RPN: 2 ENTER 3 + drops the stack to 5', () => {
@@ -282,10 +352,10 @@ test('statistics: mean and sample standard deviation match reference data', () =
   approx(sd.state.stack.X, 2.138089935299395, 1e-12);
 });
 
-test('statistics: Sigma minus removes the latest point', () => {
+test('statistics: g Sigma plus removes the latest point', () => {
   const core = new HP12CCore();
   for (const value of [2, 4, 9]) { type(core, value); core.press('sumPlus'); }
-  core.press('sumMinus');
+  seq(core, ['g', 'sumPlus']);
   assert.equal(core.state.stats.length, 2);
   seq(core, ['g', '0']);
   approx(core.state.stack.X, 3);

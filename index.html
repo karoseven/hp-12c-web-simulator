@@ -41,7 +41,7 @@
     }
     [hidden] { display: none !important; }
     .app-header {
-      max-width: 1220px;
+      max-width: 1320px;
       margin: 0 auto;
       padding: 26px 24px 20px;
       display: flex;
@@ -85,11 +85,11 @@
     .btn.danger { color: var(--danger); }
     .btn.small { padding: 6px 9px; font-size: 11px; }
     .workspace {
-      max-width: 1220px;
+      max-width: 1320px;
       margin: 0 auto;
       padding: 0 24px 28px;
       display: grid;
-      grid-template-columns: minmax(370px, 470px) minmax(340px, 1fr);
+      grid-template-columns: minmax(500px, 620px) minmax(340px, 1fr);
       gap: 26px;
       align-items: start;
     }
@@ -178,9 +178,11 @@
     .annunciators span { opacity: 0.16; }
     .annunciators span.active { opacity: 1; }
     .keyboard {
+      position: relative;
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 9px 8px;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      grid-template-rows: repeat(4, 64px);
+      gap: 20px 6px;
       margin-top: 14px;
       padding: 16px 13px 14px;
       border: 1px solid #111513;
@@ -188,17 +190,62 @@
       background: linear-gradient(145deg, #303532, #1d211f 70%);
       box-shadow: inset 0 1px 1px rgba(255,255,255,0.12), 0 2px 3px rgba(56,38,8,0.35);
     }
+    .key-cell {
+      position: relative;
+      display: flex;
+      min-width: 0;
+      height: 64px;
+      flex-direction: column;
+    }
+    .key-cell.enter-cell { height: auto; min-height: 148px; }
+    .key-cell.has-group::before {
+      content: attr(data-group);
+      position: absolute;
+      top: -15px;
+      left: 0;
+      width: var(--group-width);
+      height: 11px;
+      border-bottom: 1px solid rgba(230,174,65,0.55);
+      color: var(--shift-f);
+      font-size: 6.5px;
+      font-weight: 800;
+      line-height: 10px;
+      letter-spacing: 0.04em;
+      text-align: center;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .key-cell > .shift.f {
+      display: block;
+      flex: 0 0 12px;
+      height: 12px;
+      margin-bottom: 3px;
+      overflow: hidden;
+      color: var(--shift-f);
+      font-size: 7px;
+      font-weight: 800;
+      line-height: 12px;
+      text-align: center;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      pointer-events: none;
+    }
     .key {
       position: relative;
+      display: flex;
+      width: 100%;
       min-width: 0;
-      height: 57px;
-      padding: 13px 2px 12px;
+      height: 48px;
+      flex: 0 0 48px;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 2px 12px;
       border: 1px solid #515652;
-      border-radius: 6px;
+      border-radius: 4px;
       background: linear-gradient(160deg, #424744, #222624 68%, #191c1b);
       color: #fff;
       cursor: pointer;
-      box-shadow: 0 4px 0 #0b0d0c, 0 5px 5px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.13);
+      box-shadow: 0 3px 0 #0b0d0c, 0 4px 4px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.13);
       transition: transform 50ms ease, filter 50ms ease, box-shadow 50ms ease;
       user-select: none;
     }
@@ -207,12 +254,14 @@
       transform: translateY(3px);
       box-shadow: 0 1px 0 #0b0d0c, 0 2px 3px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1);
     }
+    .key:focus-visible { outline-color: #f5d78a; }
     .key:disabled { cursor: default; filter: grayscale(0.6); opacity: 0.5; }
     .key .primary {
       display: block;
+      width: 100%;
       overflow: hidden;
       color: #f7f7f2;
-      font-size: 13px;
+      font-size: 11px;
       font-weight: 700;
       line-height: 1.05;
       text-align: center;
@@ -220,13 +269,16 @@
       text-shadow: 0 1px 1px #000;
       white-space: nowrap;
     }
-    .key.number .primary { font-size: 17px; font-weight: 500; }
-    .key .shift {
+    .key.number .primary { font-size: 16px; font-weight: 500; }
+    .key.operator .primary { font-size: 17px; font-weight: 500; }
+    .key .shift.g {
       position: absolute;
-      left: 2px;
-      right: 2px;
+      right: 1px;
+      bottom: 3px;
+      left: 1px;
       overflow: hidden;
-      font-size: 7.5px;
+      color: var(--shift-g);
+      font-size: 6.5px;
       font-weight: 800;
       line-height: 1;
       text-align: center;
@@ -234,14 +286,14 @@
       white-space: nowrap;
       pointer-events: none;
     }
-    .key .shift.f { top: 4px; color: var(--shift-f); }
-    .key .shift.g { bottom: 4px; color: var(--shift-g); }
     .key.prefix-f { background: linear-gradient(#e7b34e, #a86e16); border-color: #f2ca79; }
-    .key.prefix-f .primary { color: #2d1d05; text-shadow: none; }
+    .key.prefix-f .primary { color: #2d1d05; font-size: 15px; text-shadow: none; }
     .key.prefix-g { background: linear-gradient(#4b9fc4, #21617e); border-color: #83c6e2; }
-    .key.key-on { background: linear-gradient(#9b4b45, #5e2523); border-color: #bd7770; }
-    .key.key-enter { border-color: #a9a18b; background: linear-gradient(160deg, #555a55, #292d2a); }
-    .key.key-enter .primary { font-size: 11px; letter-spacing: 0.03em; }
+    .key.prefix-g .primary { color: #fff; font-size: 15px; }
+    .key.key-on { height: 43px; flex-basis: 43px; margin-top: 5px; border-color: #515652; background: linear-gradient(160deg, #3b403c, #202422); }
+    .key.key-enter { border-color: #7b8178; background: linear-gradient(160deg, #555a55, #292d2a); }
+    .key-cell.enter-cell .key { height: auto; min-height: 0; flex: 1 1 auto; }
+    .key.key-enter .primary { font-size: 10px; letter-spacing: 0.03em; }
     .calc-footer {
       padding: 13px 4px 0;
       color: rgba(62, 45, 14, 0.78);
@@ -371,7 +423,7 @@
     .help-copy { color: #46524d; font-size: 13px; line-height: 1.65; }
     .help-copy li { margin-bottom: 6px; }
     .keycap { padding: 1px 5px; border: 1px solid #c8c3b7; border-bottom-width: 2px; border-radius: 4px; background: #fff; font-family: ui-monospace, monospace; font-size: 11px; white-space: nowrap; }
-    .app-footer { max-width: 1220px; margin: 0 auto; padding: 0 24px 28px; color: var(--muted); font-size: 11px; line-height: 1.6; }
+    .app-footer { max-width: 1320px; margin: 0 auto; padding: 0 24px 28px; color: var(--muted); font-size: 11px; line-height: 1.6; }
     .toast {
       position: fixed;
       left: 50%;
@@ -411,18 +463,19 @@
     .kbd-table td:first-child { width: 42%; }
     @media (max-width: 980px) {
       .workspace { grid-template-columns: 1fr; }
-      .calculator-shell { width: min(100%, 480px); margin: 0 auto; }
+      .calculator-shell { width: min(100%, 620px); margin: 0 auto; }
       .workbench { min-height: 0; }
     }
     @media (max-width: 560px) {
       .app-header { align-items: start; padding: 20px 14px 16px; }
       .header-actions { max-width: 130px; justify-content: end; }
       .workspace { padding: 0 10px 20px; gap: 16px; }
-      .calculator { padding: 16px 13px 14px; border-radius: 22px 22px 34px 34px; }
-      .keyboard { gap: 8px 5px; padding: 13px 8px 11px; }
-      .key { height: 54px; }
-      .key .shift { font-size: 6.8px; }
-      .key .primary { font-size: 11px; }
+      .calculator-shell { width: 100%; overflow-x: auto; padding-bottom: 8px; }
+      .calculator { min-width: 520px; padding: 16px 13px 14px; border-radius: 22px 22px 34px 34px; }
+      .keyboard { gap: 20px 6px; padding: 16px 10px 14px; }
+      .key-cell > .shift.f { font-size: 6.8px; }
+      .key .shift.g { font-size: 6.2px; }
+      .key .primary { font-size: 10px; }
       .key.number .primary { font-size: 16px; }
       .panel { padding: 16px 13px; }
       .fin-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -550,7 +603,7 @@
 
       <section class="panel" id="panel-stats" hidden>
         <div class="panel-heading">
-          <div><p class="eyebrow">Statistics</p><h2>Daten und Regression</h2><p>1-Var: Wert → Σ+. 2-Var: y → ENTER → x → Σ+. Stichproben-s verwendet n−1.</p></div>
+          <div><p class="eyebrow">Statistics</p><h2>Daten und Regression</h2><p>1-Var: Wert → Σ+. 2-Var: y → ENTER → x → Σ+. g Σ+ entfernt den letzten Punkt. Stichproben-s verwendet n−1.</p></div>
           <span class="badge" id="statsCount">n = 0</span>
         </div>
         <div class="stat-grid">
@@ -619,6 +672,7 @@
         <li><b>RPN:</b> 2 ENTER 3 + ergibt 5. Es gibt keine Gleichheits-Taste.</li>
         <li><b>TVM:</b> f FIN löschen, g END wählen, vier Größen eingeben und die fünfte Taste ohne neue Zahl drücken.</li>
         <li><b>Shift:</b> f aktiviert goldene, g blaue Funktionen. f ENTER bricht eine Shift-Eingabe ab.</li>
+        <li><b>Layout:</b> Die 4×10-Matrix folgt der klassischen HP 12C. Die Ziffern bilden einen Block, ENTER erstreckt sich über zwei Reihen; Σ− ist g Σ+.</li>
         <li><b>Vorzeichen:</b> Geldfluss hinein positiv, heraus negativ. Darlehen PV positiv führt daher meist zu negativem PMT.</li>
       </ol>
       <h3>Physische Tastatur</h3>
@@ -638,12 +692,13 @@
         <li>NPV: CF0 und CFj/Nj eingeben, Diskontsatz in i speichern, dann f PV.</li>
         <li>IRR: gleiche Cashflow-Liste, dann f FV.</li>
         <li>Mittelwert: g 0; Stichprobenstandardabweichung: g .; gewichteter Mittelwert: g 6.</li>
+        <li>Statistikpunkt entfernen: g Σ+ (Σ−); eine separate Σ−-Taste besitzt die klassische HP 12C nicht.</li>
         <li>Regression: y ENTER x Σ+ für Paare; Ziel-x dann g 2 für ŷ; x↔y zeigt r.</li>
         <li>Display: f 0 bis f 9 setzt Dezimalstellen; f . schaltet wissenschaftliche Darstellung um.</li>
       </ul>
       <h3>Umfang und Grenzen</h3>
       <p>Enthalten sind RPN mit X/Y/Z/T und LAST X, Grundrechenarten, Prozent- und Mathematikfunktionen, R0-R9, TVM inklusive n/i-Iteration und BEGIN/END, AMORT und einfache Zinsen, NPV/IRR mit Nj, Statistik und Regression sowie Datum mit Actual/30/360. Die Oberfläche trennt Statistik- und Cashflow-Speicher zur besseren Lesbarkeit von R0-R9; sie bildet deren hardwareseitigen Überschneidungen nicht ab. Bondfunktionen, Abschreibungen, Programmierung und Sonderperioden sind nicht implementiert.</p>
-      <p>Referenzen: <a href="https://www.hp.com/ctg/Manual/c00363319.pdf" target="_blank" rel="noopener">HP 12C User’s Guide</a> und <a href="https://www.hp.com/ctg/Manual/c01798099.pdf" target="_blank" rel="noopener">HP 12C Quick Start Guide</a>.</p>
+      <p>Referenzen: <a href="https://www.hp.com/ctg/Manual/c00363319.pdf" target="_blank" rel="noopener">HP 12C User’s Guide</a>, <a href="https://www.hp.com/ctg/Manual/c01798099.pdf" target="_blank" rel="noopener">HP 12C Quick Start Guide</a> und <a href="https://www.finseth.com/hpdata/hp12c.php" target="_blank" rel="noopener">Finseth HP-12C-Tastenreferenz</a>.</p>
     </div>
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1805,10 +1860,10 @@
           'n': () => this.amortize(), 'i': () => this.simpleInterest(), 'pv': () => this.calculateNpvKey(),
           'pmt': () => this.unary('rnd'), 'fv': () => this.calculateIrrKey(),
           'swap': () => this.clearFinancial(), 'clx': () => this.clearRegisters(), 'sst': () => this.clearStatistics(),
-          'chs': () => this.unsupported('MEM'), '9': () => this.unsupported('MEM'),
           'yx': () => this.unsupported('PRICE'), 'inv': () => this.unsupported('YTM'),
           'pctT': () => this.unsupported('SL-Depreciation'), 'deltaPct': () => this.unsupported('SOYD-Depreciation'),
-          'pct': () => this.unsupported('DB-Depreciation'), 'rs': () => this.unsupported('CLEAR PRGM'), 'rdown': () => this.unsupported('GTO')
+          'pct': () => this.unsupported('DB-Depreciation'), 'rs': () => this.unsupported('P/R'),
+          'rdown': () => this.unsupported('CLEAR PRGM')
         };
         if (fActions[key]) { fActions[key](); return; }
       }
@@ -1822,11 +1877,13 @@
           '5': () => { this.state.dateMode = 'MDY'; this.notify('Datumsformat M.DY.'); },
           '6': () => this.statsWeightedMean(), '7': () => { this.state.beginning = true; this.state.amort = null; this.state.amortCount = 0; this.notify('BEGIN-Modus.'); },
           '8': () => { this.state.beginning = false; this.state.amort = null; this.state.amortCount = 0; this.notify('END-Modus.'); },
+          '9': () => this.unsupported('MEM'),
           '0': () => this.statsMean(), 'dot': () => this.statsStdDev(), '1': () => this.statsPredict('xhat'), '2': () => this.statsPredict('yhat'),
           '3': () => this.unary('factorial'), 'enter': () => this.recallLastX(),
           'yx': () => this.unary('sqrt'), 'inv': () => this.unary('exp'), 'pctT': () => this.unary('ln'),
-          'deltaPct': () => this.unary('frac'), 'pct': () => this.unary('intg'), 'sumMinus': () => this.statsSubtract(),
-          'rs': () => this.unsupported('Programmiermodus'), 'swap': () => this.unsupported('x≤y-Programmiertest'), 'clx': () => this.unsupported('x=0-Programmiertest')
+          'deltaPct': () => this.unary('frac'), 'pct': () => this.unary('intg'), 'sumPlus': () => this.statsSubtract(),
+          'rs': () => this.unsupported('PSE'), 'sst': () => this.unsupported('BST'), 'rdown': () => this.unsupported('GTO'),
+          'swap': () => this.unsupported('x≤y-Programmiertest'), 'clx': () => this.unsupported('x=0-Programmiertest')
         };
         if (gActions[key]) { gActions[key](); return; }
       }
@@ -1895,55 +1952,52 @@
   const KEY_ROWS = [
     [
       { id: 'n', label: 'n', f: 'AMORT', g: '12×' }, { id: 'i', label: 'i', f: 'INT', g: '12÷' },
-      { id: 'pv', label: 'PV', f: 'NPV', g: 'CF0' }, { id: 'pmt', label: 'PMT', f: 'RND', g: 'CFj' },
-      { id: 'fv', label: 'FV', f: 'IRR', g: 'Nj' }
+      { id: 'pv', label: 'PV', f: 'NPV', g: 'CFo' }, { id: 'pmt', label: 'PMT', f: 'RND', g: 'CFj' },
+      { id: 'fv', label: 'FV', f: 'IRR', g: 'Nj' }, { id: 'chs', label: 'CHS', g: 'DATE' },
+      { id: '7', label: '7', g: 'BEG', number: true }, { id: '8', label: '8', g: 'END', number: true },
+      { id: '9', label: '9', g: 'MEM', number: true }, { id: 'div', label: '÷', operator: true }
     ],
     [
-      { id: 'chs', label: 'CHS', g: 'DATE' }, { id: '7', label: '7', g: 'BEG', number: true },
-      { id: '8', label: '8', g: 'END', number: true }, { id: '9', label: '9', f: 'MEM', number: true },
-      { id: 'div', label: '÷' }
-    ],
-    [
-      { id: 'yx', label: 'yˣ', f: 'PRICE', g: '√x' }, { id: 'inv', label: '1/x', f: 'YTM', g: 'eˣ' },
-      { id: 'pctT', label: '%T', f: 'SL', g: 'LN' }, { id: 'deltaPct', label: 'Δ%', f: 'SOYD', g: 'FRAC' },
-      { id: 'pct', label: '%', f: 'DB', g: 'INTG' }
-    ],
-    [
+      { id: 'yx', label: 'yˣ', f: 'PRICE', g: '√x', group: 'BOND', groupSpan: 2 },
+      { id: 'inv', label: '1/x', f: 'YTM', g: 'eˣ' },
+      { id: 'pctT', label: '%T', f: 'SL', g: 'LN', group: 'DEPRECIATION', groupSpan: 3 },
+      { id: 'deltaPct', label: 'Δ%', f: 'SOYD', g: 'FRAC' }, { id: 'pct', label: '%', f: 'DB', g: 'INTG' },
       { id: 'eex', label: 'EEX', g: 'ΔDYS' }, { id: '4', label: '4', g: 'D.MY', number: true },
       { id: '5', label: '5', g: 'M.DY', number: true }, { id: '6', label: '6', g: 'x̄w', number: true },
-      { id: 'mul', label: '×' }
+      { id: 'mul', label: '×', operator: true }
     ],
     [
-      { id: 'rs', label: 'R/S', f: 'CL PRGM', g: 'P/R' }, { id: 'sst', label: 'SST', f: 'CL Σ' },
-      { id: 'rdown', label: 'R↓', f: 'GTO' }, { id: 'swap', label: 'x↔y', f: 'CL FIN', g: 'x≤y' },
-      { id: 'clx', label: 'CLx', f: 'CL REG', g: 'x=0' }
-    ],
-    [
-      { id: 'enter', label: 'ENTER', f: 'CL PREFIX', g: 'LSTx', enter: true },
+      { id: 'rs', label: 'R/S', f: 'P/R', g: 'PSE' },
+      { id: 'sst', label: 'SST', f: 'Σ', g: 'BST', group: 'CLEAR', groupSpan: 5 },
+      { id: 'rdown', label: 'R↓', f: 'PRGM', g: 'GTO' }, { id: 'swap', label: 'x↔y', f: 'FIN', g: 'x≤y' },
+      { id: 'clx', label: 'CLx', f: 'REG', g: 'x=0' },
+      { id: 'enter', label: 'ENTER', f: 'PREFIX', g: 'LSTx', enter: true, rowSpan: 2 },
       { id: '1', label: '1', g: 'x̂,r', number: true }, { id: '2', label: '2', g: 'ŷ,r', number: true },
-      { id: '3', label: '3', g: 'n!', number: true }, { id: 'sub', label: '−' }
+      { id: '3', label: '3', g: 'n!', number: true }, { id: 'sub', label: '−', operator: true }
     ],
     [
       { id: 'on', label: 'ON', on: true }, { id: 'f', label: 'f', prefix: 'f' }, { id: 'g', label: 'g', prefix: 'g' },
-      { id: 'sto', label: 'STO' }, { id: 'rcl', label: 'RCL' }
-    ],
-    [
-      { id: '0', label: '0', g: 'x̄', number: true }, { id: 'dot', label: '.', f: 'SCI', g: 's', number: true },
-      { id: 'sumPlus', label: 'Σ+' }, { id: 'sumMinus', label: 'Σ−' }, { id: 'add', label: '+' }
+      { id: 'sto', label: 'STO' }, { id: 'rcl', label: 'RCL' }, null,
+      { id: '0', label: '0', g: 'x̄', number: true }, { id: 'dot', label: '.', g: 's', number: true },
+      { id: 'sumPlus', label: 'Σ+', g: 'Σ−' }, { id: 'add', label: '+', operator: true }
     ]
   ];
 
   const ACTION_LABELS = {
     add: '+', sub: '−', mul: '×', div: '÷', enter: 'ENTER', clx: 'CLx', chs: 'CHS', eex: 'EEX',
     dot: '.', rdown: 'R↓', swap: 'x↔y', sumPlus: 'Σ+', sumMinus: 'Σ−', sto: 'STO', rcl: 'RCL',
-    n: 'n', i: 'i', pv: 'PV', pmt: 'PMT', fv: 'FV', on: 'ON', f: 'f', g: 'g',
+    n: 'n', i: 'i', pv: 'PV', pmt: 'PMT', fv: 'FV', on: 'ON', f: 'f', g: 'g', rs: 'R/S', sst: 'SST',
+    yx: 'yˣ', inv: '1/x', pctT: '%T', deltaPct: 'Δ%', pct: '%',
     'f:n': 'f AMORT', 'f:i': 'f INT', 'f:pv': 'f NPV', 'f:pmt': 'f RND', 'f:fv': 'f IRR',
-    'f:swap': 'f CL FIN', 'f:clx': 'f CL REG', 'f:sst': 'f CL Σ', 'f:enter': 'f CL PREFIX',
-    'g:n': 'g 12×', 'g:i': 'g 12÷', 'g:pv': 'g CF0', 'g:pmt': 'g CFj', 'g:fv': 'g Nj',
+    'f:swap': 'f CLEAR FIN', 'f:clx': 'f CLEAR REG', 'f:sst': 'f CLEAR Σ', 'f:rdown': 'f CLEAR PRGM',
+    'f:enter': 'f CLEAR PREFIX', 'f:rs': 'f P/R', 'f:dot': 'f SCI',
+    'f:yx': 'f PRICE', 'f:inv': 'f YTM', 'f:pctT': 'f SL', 'f:deltaPct': 'f SOYD', 'f:pct': 'f DB',
+    'g:n': 'g 12×', 'g:i': 'g 12÷', 'g:pv': 'g CFo', 'g:pmt': 'g CFj', 'g:fv': 'g Nj',
     'g:chs': 'g DATE', 'g:eex': 'g ΔDYS', 'g:4': 'g D.MY', 'g:5': 'g M.DY', 'g:6': 'g x̄w',
-    'g:7': 'g BEG', 'g:8': 'g END', 'g:0': 'g x̄', 'g:dot': 'g s', 'g:1': 'g x̂,r',
+    'g:7': 'g BEG', 'g:8': 'g END', 'g:9': 'g MEM', 'g:0': 'g x̄', 'g:dot': 'g s', 'g:1': 'g x̂,r',
     'g:2': 'g ŷ,r', 'g:3': 'g n!', 'g:enter': 'g LSTx', 'g:yx': 'g √x', 'g:inv': 'g eˣ',
-    'g:pctT': 'g LN', 'g:deltaPct': 'g FRAC', 'g:pct': 'g INTG'
+    'g:pctT': 'g LN', 'g:deltaPct': 'g FRAC', 'g:pct': 'g INTG', 'g:sumPlus': 'g Σ−',
+    'g:rs': 'g PSE', 'g:sst': 'g BST', 'g:rdown': 'g GTO', 'g:swap': 'g x≤y', 'g:clx': 'g x=0'
   };
 
   if (typeof document !== 'undefined') {
@@ -1978,24 +2032,36 @@
 
     function buildKeyboard() {
       const fragment = document.createDocumentFragment();
-      for (const row of KEY_ROWS) {
-        for (const key of row) {
+      KEY_ROWS.forEach((row, rowIndex) => {
+        row.forEach((key, columnIndex) => {
+          if (!key) return;
+          const cell = document.createElement('div');
+          cell.className = `key-cell${key.enter ? ' enter-cell' : ''}${key.group ? ' has-group' : ''}`;
+          cell.dataset.keyCell = key.id;
+          cell.style.gridColumn = String(columnIndex + 1);
+          cell.style.gridRow = key.rowSpan ? `${rowIndex + 1} / span ${key.rowSpan}` : String(rowIndex + 1);
+          if (key.group) {
+            const span = key.groupSpan || 1;
+            cell.dataset.group = key.group;
+            cell.style.setProperty('--group-width', `calc(${span * 100}% + ${(span - 1) * 6}px)`);
+          }
+          const gold = document.createElement('span');
+          gold.className = 'shift f'; gold.textContent = key.f || ''; gold.setAttribute('aria-hidden', 'true');
+          cell.appendChild(gold);
           const button = document.createElement('button');
           button.type = 'button';
           button.dataset.key = key.id;
-          button.className = `key${key.number ? ' number' : ''}${key.prefix ? ` prefix-${key.prefix}` : ''}${key.on ? ' key-on' : ''}${key.enter ? ' key-enter' : ''}`;
-          const shifted = `${key.f ? ` Gold ${key.f}` : ''}${key.g ? ` Blau ${key.g}` : ''}`;
-          button.setAttribute('aria-label', `${key.label}${shifted}`);
-          if (key.f) {
-            const label = document.createElement('span'); label.className = 'shift f'; label.textContent = key.f; button.appendChild(label);
-          }
+          button.className = `key${key.number ? ' number' : ''}${key.operator ? ' operator' : ''}${key.prefix ? ` prefix-${key.prefix}` : ''}${key.on ? ' key-on' : ''}${key.enter ? ' key-enter' : ''}`;
+          const shifted = [key.f ? `Gold ${key.f}` : '', key.g ? `Blau ${key.g}` : ''].filter(Boolean).join(', ');
+          button.setAttribute('aria-label', `${key.label}${shifted ? `, ${shifted}` : ''}`);
           const primary = document.createElement('span'); primary.className = 'primary'; primary.textContent = key.label; button.appendChild(primary);
           if (key.g) {
             const label = document.createElement('span'); label.className = 'shift g'; label.textContent = key.g; button.appendChild(label);
           }
-          fragment.appendChild(button);
-        }
-      }
+          cell.appendChild(button);
+          fragment.appendChild(cell);
+        });
+      });
       elements.keyboard.appendChild(fragment);
     }
 
